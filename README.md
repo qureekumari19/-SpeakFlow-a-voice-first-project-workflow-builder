@@ -1,4 +1,4 @@
-# SpeakFlow
+# SpeakFlow : https://teal-kleicha-abe899.netlify.app/
 
 Voice-driven project workflow builder. Speak or type a project brief, get a phased, scheduled,
 risk-checked plan with a critical path, then edit it with commands. Export to JSON, CSV or Markdown.
