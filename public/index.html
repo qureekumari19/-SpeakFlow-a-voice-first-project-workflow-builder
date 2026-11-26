@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpeakFlow</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6963;--bd:#e3e0d8;--ac:#3b5bdb;--acs:#e7ecff;--cr:#d9480f;--crs:#fff0e8;--ok:#2b8a3e;--hi:#c92a2a;--me:#e67700;--lo:#2b8a3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#211f1e;--tx:#ecebe6;--mu:#9b988f;--bd:#37352f;--ac:#7c9bff;--acs:#262c47;--cr:#ff8a50;--crs:#3a2519;--ok:#69db7c;--hi:#ff8787;--me:#ffc078;--lo:#69db7c}}
+:root[data-theme="dark"]{--bg:#161615;--card:#211f1e;--tx:#ecebe6;--mu:#9b988f;--bd:#37352f;--ac:#7c9bff;--acs:#262c47;--cr:#ff8a50;--crs:#3a2519;--ok:#69db7c;--hi:#ff8787;--me:#ffc078;--lo:#69db7c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0}h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:2px 0 18px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:0 0 8px}
+textarea,input[type=text]{width:100%;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:10px;font:inherit;resize:vertical}
+textarea{min-height:150px}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button.rec{background:var(--hi);color:#fff;border-color:var(--hi)}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--acs);color:var(--ac);cursor:pointer;border:0}
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border-radius:99px;padding:5px 14px}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mu)}
+.phase{margin-bottom:14px}.phase h3{margin:0 0 6px;font-size:14px}
+.task{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:var(--bg)}
+.task.cr{border-color:var(--cr);background:var(--crs)}
+.task .n{flex:1;min-width:0}.task small{color:var(--mu);display:block}
+.tag{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--acs);color:var(--ac);white-space:nowrap}
+.tag.cr{background:var(--crs);color:var(--cr);border:1px solid var(--cr)}
+.gwrap{overflow-x:auto}
+.g{min-width:560px}
+.gr{display:grid;grid-template-columns:170px 1fr;align-items:center;margin-bottom:4px;font-size:13px}
+.gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.gt{position:relative;height:20px;background:repeating-linear-gradient(90deg,var(--bd) 0 1px,transparent 1px var(--wk))}
+.gb{position:absolute;top:2px;height:16px;border-radius:4px;background:var(--ac)}
+.gb.cr{background:var(--cr)}
+.risk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.sev{font-size:11px;font-weight:600;text-transform:uppercase;min-width:52px}
+.sev.high{color:var(--hi)}.sev.medium{color:var(--me)}.sev.low{color:var(--lo)}
+.empty{color:var(--mu);padding:30px 0;text-align:center}
+.log{font-size:13px;color:var(--mu);margin-top:8px;min-height:20px}
+ul.q{margin:6px 0 0;padding-left:18px;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Speak<span>Flow</span></h1>
+  <p class="sub">Talk through your project. Get a phased, scheduled, risk-checked workflow, then edit it by voice.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1 · Your project brief</h2>
+        <textarea id="brief" placeholder="e.g. We're launching a mobile app in 10 weeks. Two developers, one designer, a part-time QA. Needs auth, payments and a dashboard."></textarea>
+        <div class="row">
+          <button id="mic" hidden>🎤 Speak</button>
+          <button id="gen" class="p">Generate workflow</button>
+        </div>
+        <div class="chips" id="ex"></div>
+        <div class="log" id="log1"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>2 · Edit by voice or text</h2>
+        <input type="text" id="cmd" placeholder="e.g. Split payments into backend and UI" disabled>
+        <div class="row">
+          <button id="mic2" hidden disabled>🎤 Speak</button>
+          <button id="apply" disabled>Apply change</button>
+        </div>
+        <div class="chips" id="cx"></div>
+        <div class="log" id="log2"></div>
+      </div>
+    </div>
+    <div class="card" id="out">
+      <div class="empty">Your workflow will appear here.</div>
+    </div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let wf=null,tab="board",sample=null,dict=null,downloads=null,target=null;
+
+const EXAMPLES=["Launch a mobile app in 10 weeks with 2 devs, 1 designer, part-time QA. Needs auth, payments, dashboard.","Organise a 2-day tech conference for 300 people in 12 weeks with a team of 4.","Migrate our monolith to microservices over a quarter with 5 engineers and no downtime."];
+const CMDS=["Move design review before development","What if the designer is out for a week?","Split the largest task in two","Add a security review before launch"];
+EXAMPLES.forEach((t,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=["Mobile app","Conference","Migration"][i];b.onclick=()=>$("#brief").value=t;$("#ex").append(b)});
+CMDS.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>$("#cmd").value=t;$("#cx").append(b)});
+
+const SCHEMA=`Return ONLY JSON: {"title":string,"phases":[string],"tasks":[{"id":"t1","name":string,"phase":string (one of phases),"owner":string,"duration":number (weeks, may be 0.5 steps, min 0.5),"deps":[task ids]}],"risks":[{"severity":"high"|"medium"|"low","text":string}],"assumptions":[string],"questions":[string (clarifying questions you'd ask)],"summary":string (one sentence of what changed or the plan)}. Do not include start dates; they are computed from deps. 12-24 tasks, sensible dependencies, owners drawn from the team described.`;
+
+function schedule(w){
+  const m={};w.tasks.forEach(t=>{t.duration=Math.max(.5,+t.duration||1);t.deps=(t.deps||[]).filter(d=>d!==t.id);m[t.id]=t});
+  const done={},vis={};
+  const go=(t)=>{if(done[t.id])return t.s;if(vis[t.id]){t.deps=[];return 0}vis[t.id]=1;
+    t.s=Math.max(0,...t.deps.map(d=>m[d]?go(m[d])+m[d].duration:0));done[t.id]=1;return t.s};
+  w.tasks.forEach(go);
+  const end=Math.max(0,...w.tasks.map(t=>t.s+t.duration));w.total=end;
+  const lf={};const lfin=t=>{if(lf[t.id]!=null)return lf[t.id];
+    const succ=w.tasks.filter(x=>x.deps.includes(t.id));
+    return lf[t.id]=succ.length?Math.min(...succ.map(x=>lfin(x)-x.duration)):end};
+  w.tasks.forEach(t=>{t.slack=+(lfin(t)-(t.s+t.duration)).toFixed(2);t.cr=t.slack<=0.01});
+  return w;
+}
+const crit=()=>wf.tasks.filter(t=>t.cr).sort((a,b)=>a.s-b.s);
+
+function render(){
+  const o=$("#out");
+  if(!wf){o.innerHTML='<div class="empty">Your workflow will appear here.</div>';return}
+  const cp=crit(),owners=[...new Set(wf.tasks.map(t=>t.owner))];
+  let h=`<h2 style="font-size:18px;text-transform:none;letter-spacing:0;color:var(--tx);margin-bottom:4px">${esc(wf.title)}</h2>
+  <p class="sub" style="margin:0 0 12px">${esc(wf.summary||"")}</p>
+  <div class="stats"><div class="stat"><b>${wf.total} wk</b><span>Total duration</span></div>
+  <div class="stat"><b>${wf.tasks.length}</b><span>Tasks</span></div>
+  <div class="stat"><b>${cp.length}</b><span>On critical path</span></div>
+  <div class="stat"><b>${owners.length}</b><span>Owners</span></div></div>
+  <div class="tabs">${["board","timeline","risks","export"].map(t=>`<button class="tab ${t===tab?"on":""}" data-t="${t}">${{board:"Board",timeline:"Timeline",risks:"Risks ("+(wf.risks||[]).length+")",export:"Export"}[t]}</button>`).join("")}</div>`;
+  if(tab==="board"){
+    h+=wf.phases.map(p=>{const ts=wf.tasks.filter(t=>t.phase===p);if(!ts.length)return"";
+      return `<div class="phase"><h3>${esc(p)}</h3>${ts.map(t=>`<div class="task ${t.cr?"cr":""}"><div class="n">${esc(t.name)}<small>${esc(t.owner)} · wk ${t.s}–${t.s+t.duration}${t.deps.length?" · after "+t.deps.map(d=>esc(d)).join(", "):""}</small></div>${t.cr?'<span class="tag cr">critical</span>':`<span class="tag">${t.slack} wk slack</span>`}<span class="tag">${t.duration}w</span></div>`).join("")}</div>`}).join("");
+    if(wf.questions?.length)h+=`<h2>Clarifying questions</h2><ul class="q">${wf.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`;
+  }else if(tab==="timeline"){
+    const wk=100/Math.max(1,Math.ceil(wf.total));
+    h+=`<div class="gwrap"><div class="g" style="--wk:${wk}%">${[...wf.tasks].sort((a,b)=>a.s-b.s).map(t=>`<div class="gr"><div class="gl" title="${esc(t.name)}">${esc(t.name)}</div><div class="gt" style="background-size:${wk}% 100%"><div class="gb ${t.cr?"cr":""}" style="left:${t.s/wf.total*100}%;width:${t.duration/wf.total*100}%"></div></div></div>`).join("")}</div></div>
+    <p class="sub" style="margin-top:10px"><span style="color:var(--cr)">■</span> critical path · <span style="color:var(--ac)">■</span> has slack · one gridline = 1 week</p>`;
+  }else if(tab==="risks"){
+    h+=(wf.risks||[]).map(r=>`<div class="risk"><span class="sev ${esc(r.severity)}">${esc(r.severity)}</span><span>${esc(r.text)}</span></div>`).join("")||'<div class="empty">No risks flagged.</div>';
+    if(wf.assumptions?.length)h+=`<h2 style="margin-top:14px">Assumptions</h2><ul class="q">${wf.assumptions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`;
+  }else{
+    h+=`<p class="sub">Export the plan to import into Notion, Trello or Jira (CSV import).</p><div class="row"><button id="xj">Download JSON</button><button id="xc">Download CSV</button><button id="xm">Download Markdown</button></div><div class="log" id="logx"></div>`;
+  }
+  o.innerHTML=h;
+  o.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  if(tab==="export"){$("#xj").onclick=()=>save("speakflow.json",JSON.stringify(wf,null,2));
+    $("#xc").onclick=()=>save("speakflow.csv",["Task,Phase,Owner,Start week,Duration weeks,Depends on,Critical"].concat(wf.tasks.map(t=>[t.name,t.phase,t.owner,t.s,t.duration,t.deps.join(" "),t.cr].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))).join("\n"));
+    $("#xm").onclick=()=>save("speakflow.md","# "+wf.title+"\n\n"+wf.phases.map(p=>"## "+p+"\n"+wf.tasks.filter(t=>t.phase===p).map(t=>`- [ ] ${t.name} (${t.owner}, wk ${t.s}-${t.s+t.duration})${t.cr?" **critical**":""}`).join("\n")).join("\n\n")+"\n\n## Risks\n"+(wf.risks||[]).map(r=>`- [${r.severity}] ${r.text}`).join("\n"))}
+}
+async function save(name,data){
+  if(!downloads){$("#logx").textContent="Downloads aren't available in this view.";return}
+  try{await downloads.save({filename:name,data});$("#logx").textContent="Saved "+name}catch(e){$("#logx").textContent="Download cancelled or blocked."}
+}
+
+async function run(prompt,logEl,btn){
+  if(!sample){logEl.textContent="Claude isn't available in this view.";return null}
+  btn.disabled=true;logEl.textContent="Thinking…";
+  try{const r=await sample.json(prompt,{cache:false,modelTier:"default"});logEl.textContent="";return r}
+  catch(e){logEl.textContent=(e&&e.message)||"Something went wrong. Try again.";return null}
+  finally{btn.disabled=false}
+}
+function adopt(r){
+  if(!r||!Array.isArray(r.tasks)||!Array.isArray(r.phases))return false;
+  r.risks=r.risks||[];wf=schedule(r);tab="board";render();
+  $("#cmd").disabled=false;$("#apply").disabled=false;if($("#mic2"))$("#mic2").disabled=false;return true;
+}
+$("#gen").onclick=async()=>{
+  const b=$("#brief").value.trim();if(!b){$("#log1").textContent="Describe your project first.";return}
+  const r=await run(`You are a senior project manager. Turn this spoken project brief into a workflow.\nBRIEF: ${b}\n${SCHEMA}\nIn "risks" flag capacity bottlenecks, scope risks and dependency risks specific to this brief.`,$("#log1"),$("#gen"));
+  if(r&&!adopt(r))$("#log1").textContent="Couldn't parse a plan. Try rephrasing.";
+};
+$("#apply").onclick=async()=>{
+  const c=$("#cmd").value.trim();if(!c||!wf)return;
+  const cur={title:wf.title,phases:wf.phases,tasks:wf.tasks.map(({id,name,phase,owner,duration,deps})=>({id,name,phase,owner,duration,deps})),risks:wf.risks,assumptions:wf.assumptions};
+  const r=await run(`You edit a project workflow. CURRENT WORKFLOW JSON:\n${JSON.stringify(cur)}\nUSER COMMAND (spoken): ${c}\nApply the command. If it's a what-if question, apply the scenario and explain the impact (e.g. date shift, new risks) in "summary". Keep unchanged tasks and ids stable; give new tasks new ids. Update risks accordingly.\n${SCHEMA}`,$("#log2"),$("#apply"));
+  if(r){const prev=wf.total;if(adopt(r)){const d=+(wf.total-prev).toFixed(1);$("#log2").textContent=(r.summary||"Done.")+" Duration "+(d===0?"unchanged":(d>0?"+":"")+d+" wk")+".";$("#cmd").value=""}else $("#log2").textContent="Couldn't apply that. Try rephrasing."}
+};
+$("#cmd").addEventListener("keydown",e=>{if(e.key==="Enter")$("#apply").click()});
+
+function wireMic(btn,el,append){
+  btn.onclick=async()=>{
+    if(!dict)return;
+    if(btn.classList.contains("rec")){try{await dict.stop()}catch(e){}return}
+    target={btn,el,append,base:el.value};
+    try{await dict.start()}catch(e){if(e&&e.code==="not_granted"){btn.hidden=true}}
+  };
+}
+(async()=>{
+  sample={json:async(prompt)=>{const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d}};
+  downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove()}};
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){let rec=null,cb={};
+    dict={onState:f=>cb.s=f,onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,
+      async start(){rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language||"en-US";
+        rec.onstart=()=>cb.s&&cb.s({state:"listening"});rec.onend=()=>cb.s&&cb.s({state:"idle"});
+        rec.onresult=e=>{let i="",f="";for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;e.results[k].isFinal?f+=t:i+=t}
+          if(f)cb.f&&cb.f({text:f.trim()});if(i)cb.p&&cb.p({text:i.trim()})};
+        rec.start()},
+      async stop(){rec&&rec.stop()}}}
+  if(dict){
+    ["#mic","#mic2"].forEach(s=>$(s).hidden=false);
+    wireMic($("#mic"),$("#brief"),true);wireMic($("#mic2"),$("#cmd"),false);
+    dict.onState(({state})=>{["#mic","#mic2"].forEach(s=>{const b=$(s);const on=state==="listening"&&target&&target.btn===b;b.classList.toggle("rec",on);b.textContent=on?"⏹ Stop":"🎤 Speak"});if(state==="idle"&&target)target.base=target.el.value});
+    dict.onPartial(({text})=>{if(target)target.el.value=(target.base?target.base+" ":"")+text});
+    dict.onFinal(({text})=>{if(target){target.base=(target.base?target.base+" ":"")+text;target.el.value=target.base}});
+  }
+})();
+</script>
+</body>
+</html>
