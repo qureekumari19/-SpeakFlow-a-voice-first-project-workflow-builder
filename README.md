@@ -2,6 +2,8 @@
 
 # Google Cloud: https://speakflow-460300800672.asia-south1.run.app/
 
+# Demo Video: https://drive.google.com/file/d/1DS6Bx6c5dpA0a5sAZGMCQIEdM2CTs0Lk/view?usp=drive_link
+
 Voice-driven project workflow builder. Speak or type a project brief, get a phased, scheduled,
 risk-checked plan with a critical path, then edit it with commands. Export to JSON, CSV or Markdown.
 
